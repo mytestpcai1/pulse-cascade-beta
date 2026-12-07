@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#070a14">
+  <title>Pulse Cascade — Protocollo Eclipse (Beta 2027)</title>
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./assets/index-BS5gdyVs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DOsIR-i0.css">
+</head>
+<body>
+  <main class="cabinet">
+    <aside class="hud-panel" aria-label="Stato del Reattore">
+      <header class="brand">
+        <div>
+          <h1>PULSE <em>CASCADE</em></h1>
+          <p class="stage-line">
+            <span class="stage-badge" data-testid="stage-badge">SETTORE 1/6</span>
+            <strong data-testid="stage-name">Arco di Risonanza</strong>
+          </p>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="btn-music" class="icon-btn" title="Musica adattiva" aria-label="Musica">🎵</button>
+          <button type="button" id="btn-mute" class="icon-btn" title="Effetti sonori" aria-label="Audio SFX">🔊</button>
+          <button type="button" id="btn-hub" class="icon-btn" title="Menu Spedizione / Laboratorio" aria-label="Hub">⌂</button>
+          <button type="button" id="btn-restart" class="icon-btn" title="Nuova corsa rapida (R)" aria-label="Nuova corsa">↻</button>
+        </div>
+      </header>
+
+      <div class="route-strip" id="route-strip" aria-label="Avanzamento Spedizione"></div>
+
+      <section class="transmission-box" id="transmission-box" data-testid="transmission-box">
+        <span class="tx-speaker" id="tx-speaker">A.R.I.A. · Navigatore</span>
+        <p class="tx-line" id="tx-line"></p>
+      </section>
+
+      <section class="quota-card">
+        <div class="quota-row">
+          <span class="label" id="quota-label">SOGLIA BRECCIA</span>
+          <strong class="quota-numbers" data-testid="quota-numbers">0 / 420</strong>
+        </div>
+        <div class="quota-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quota-bar">
+          <div class="quota-fill" id="quota-fill"></div>
+        </div>
+        <div class="combo-formula" id="combo-formula" data-testid="combo-formula">
+          <span class="chip-box" id="shot-base">0</span>
+          <span class="times">×</span>
+          <span class="mult-box" id="shot-mult">1.0×</span>
+          <span class="equals">=</span>
+          <span class="total-box" id="shot-total">0</span>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-pill">
+          <span class="label">IMPULSI</span>
+          <div class="pips" id="shots-pips" data-testid="shots-pips"></div>
+        </div>
+        <div class="stat-pill">
+          <span class="label">SNAP IN VOLO</span>
+          <div class="pips snap-pips" id="snaps-pips" data-testid="snaps-pips"></div>
+        </div>
+        <div class="stat-pill compact">
+          <span class="label">ORO</span>
+          <strong class="gold-val" data-testid="gold">3</strong>
+        </div>
+        <div class="stat-pill compact">
+          <span class="label">FRAMMENTI</span>
+          <strong class="shard-val" data-testid="shards">0</strong>
+        </div>
+      </section>
+
+      <section class="build-tray">
+        <div class="tray-group">
+          <div class="tray-head">
+            <span class="label">MODULI PLANCIA</span>
+            <span class="tray-hint" id="place-hint" hidden>Clicca uno slot sull'arena</span>
+          </div>
+          <div class="badge-list" id="modules-list" data-testid="modules-list">
+            <span class="empty-slot">Sblocca dopo Settore 1</span>
+          </div>
+        </div>
+        <div class="tray-group">
+          <span class="label">RELIQUIE (MAX 4)</span>
+          <div class="badge-list" id="relics-list" data-testid="relics-list">
+            <span class="empty-slot">Nessuna reliquia ancora</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="arena-wrap" id="arena-wrap" data-phase="hub" data-testid="arena-wrap">
+      <canvas id="arena-canvas" width="540" height="720" aria-label="Arena di gioco Pulse Cascade"></canvas>
+
+      <div class="shot-toast" id="shot-toast" hidden></div>
+
+      <div class="inline-cue" id="inline-cue">
+        <span>PUNTA E CLICCA PER LANCIARE · CLIC / SPAZIO IN VOLO = <strong>SNAP ⚡</strong></span>
+      </div>
+
+      <!-- HUB DI LANCIO + SCELTA EMETTITORE + LABORATORIO META + CODEX -->
+      <div class="overlay" id="hub-overlay" data-testid="hub-overlay">
+        <div class="overlay-card hub-card">
+          <p class="overlay-kicker">PROTOCOLLO ECLIPSE · BETA 2027</p>
+          <h2>PULSE <em>CASCADE</em></h2>
+          <p class="overlay-sub">
+            Il Reattore Orbitale Eclipse sta collassando. Scendi nei 6 Settori, affronta bivi narrativi, costruisci la tua catena di moduli e spezza la Singolarità.
+          </p>
+
+          <div class="hub-tabs">
+            <button type="button" class="tab-btn active" data-hub-tab="play" data-testid="tab-play">Spedizione</button>
+            <button type="button" class="tab-btn" data-hub-tab="lab" data-testid="tab-lab">Laboratorio (<span id="hub-shards">0</span> ✦)</button>
+            <button type="button" class="tab-btn" data-hub-tab="codex" data-testid="tab-codex">Codex</button>
+          </div>
+
+          <div id="hub-pane-play">
+            <span class="label left-label">SCEGLI IL TUO EMETTITORE</span>
+            <div class="emitter-grid" id="emitter-grid" data-testid="emitter-grid"></div>
+            <div class="overlay-actions">
+              <button type="button" class="btn-primary" id="btn-start-run" data-testid="btn-start-run">
+                Avvia Spedizione Eclipse →
+              </button>
+              <button type="button" class="btn-secondary" id="btn-start-daily" data-testid="btn-start-daily">
+                Sfida del Giorno · Seed Condivisa
+              </button>
+            </div>
+          </div>
+
+          <div id="hub-pane-lab" hidden>
+            <p class="overlay-sub compact-sub">Spendi i <strong>Frammenti Eclipse (✦)</strong> guadagnati in ogni corsa per potenziamenti permanenti.</p>
+            <div class="meta-grid" id="meta-grid" data-testid="meta-grid"></div>
+          </div>
+
+          <div id="hub-pane-codex" hidden>
+            <div class="codex-panel" id="codex-panel" data-testid="codex-panel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFICINA REATTORE: DRAFT GRATUITO + MERCATO ORO + SPOSTAMENTO MODULI -->
+      <div class="overlay" id="draft-overlay" data-testid="draft-overlay" hidden>
+        <div class="overlay-card workshop-card">
+          <p class="overlay-kicker" id="draft-kicker">SETTORE SUPERATO!</p>
+          <h2>OFFICINA DEL REATTORE</h2>
+
+          <div id="draft-free-section">
+            <p class="overlay-sub compact-sub">1) Scegli <strong>1 ricompensa gratuita</strong> per potenziare la tua macchina:</p>
+            <div class="draft-grid" id="draft-grid" data-testid="draft-grid"></div>
+            <button type="button" class="btn-ghost" id="btn-reroll" data-testid="btn-reroll">Reroll (2 Oro)</button>
+          </div>
+
+          <div id="draft-shop-section">
+            <div class="section-divider">
+              <span class="label">MERCATO DEL REATTORE</span>
+              <span class="gold-pill">ORO: <strong id="shop-gold">0</strong></span>
+            </div>
+            <div class="shop-grid" id="shop-grid" data-testid="shop-grid"></div>
+          </div>
+
+          <div class="overlay-actions row-actions">
+            <button type="button" class="btn-secondary" id="btn-reposition" data-testid="btn-reposition" hidden>
+              Sposta Moduli su Plancia
+            </button>
+            <button type="button" class="btn-primary" id="btn-to-map" data-testid="btn-to-map" disabled>
+              Scegli la Rotta →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA FLOTTANTE DURANTE IL RIPOSIZIONAMENTO LIVE DEI MODULI -->
+      <div class="placement-bar" id="placement-bar" data-testid="placement-bar" hidden>
+        <span id="placement-msg">Clicca un Modulo sulla plancia, poi uno Slot libero per spostarlo</span>
+        <button type="button" class="btn-primary btn-sm" id="btn-placement-done" data-testid="btn-placement-done">Fatto ✓</button>
+      </div>
+
+      <!-- MAPPA DELLA STRADA (BIVIO SPEDIZIONE) -->
+      <div class="overlay" id="map-overlay" data-testid="map-overlay" hidden>
+        <div class="overlay-card">
+          <p class="overlay-kicker" id="map-kicker">ROTTA VERSO LA SINGOLARITÀ</p>
+          <h2 id="map-title">SCEGLI IL PROSSIMO BIVIO</h2>
+          <p class="overlay-sub" id="map-sub">Ogni bivio plasma la tua storia e le condizioni della prossima camera.</p>
+          <div class="draft-grid" id="route-grid" data-testid="route-grid"></div>
+        </div>
+      </div>
+
+      <!-- EVENTO NARRATIVO (DILEMMA A SCELTA MULTIPLA) -->
+      <div class="overlay" id="event-overlay" data-testid="event-overlay" hidden>
+        <div class="overlay-card">
+          <p class="overlay-kicker" id="event-kicker">SEGNALE INTERCETTATO</p>
+          <h2 id="event-title">Evento</h2>
+          <p class="event-body" id="event-body"></p>
+          <div class="draft-grid" id="event-grid" data-testid="event-grid"></div>
+        </div>
+      </div>
+
+      <!-- EPILOGO / FINE CORSA -->
+      <div class="overlay" id="end-overlay" data-testid="end-overlay" hidden>
+        <div class="overlay-card end-card">
+          <p class="overlay-kicker" id="end-kicker">CORSA TERMINATA</p>
+          <h2 id="end-title">QUOTA NON RAGGIUNTA</h2>
+          <p class="epilogue-box" id="end-epilogue" hidden></p>
+          <dl class="summary-stats">
+            <div><dt>Punteggio Corsa</dt><dd id="end-score">0</dd></div>
+            <div><dt>Miglior Lancio</dt><dd id="end-best-shot">0</dd></div>
+            <div><dt>Settore Raggiunto</dt><dd id="end-stage">1</dd></div>
+            <div><dt>Frammenti Guadagnati</dt><dd id="end-shards" class="shard-val">+0 ✦</dd></div>
+          </dl>
+          <div class="overlay-actions">
+            <button type="button" class="btn-primary" id="btn-endless" data-testid="btn-endless" hidden>
+              Continua in Modalità Infinita ⚡
+            </button>
+            <button type="button" class="btn-primary" id="btn-new-run" data-testid="btn-new-run">
+              Nuova Corsa Istantanea
+            </button>
+            <button type="button" class="btn-secondary" id="btn-end-lab" data-testid="btn-end-lab">
+              Apri Laboratorio Meta ✦
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
